@@ -1,0 +1,2 @@
+# ACARS
+Build with `bash ../shared/build.sh acars_rx`. Instance ACARS, ID acars_rx. Center Radio on one conventional VHF AM ACARS frequency. This experimental decoder uses 2400 baud MSK, looks for the SYN SYN SOH sequence and checks odd parity and a 16-bit block checksum. It displays the address, label and printable text. No VDL Mode 2, automatic frequency scanning or damaged-block recovery. Reception is local and limited to the last 100 reports. Use only on transmissions you are authorized to receive.
