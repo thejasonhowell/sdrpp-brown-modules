@@ -1,6 +1,8 @@
 # SDR++ Brown Modules
 
-**[Download v1.1 for Apple Silicon](https://github.com/thejasonhowell/sdrpp-brown-modules/releases/tag/v1.1)** · [Installation and rollback](release/INSTALL.md)
+**[Radio Map v1.5 for Brown](https://github.com/thejasonhowell/sdrpp-brown-modules/releases/tag/v1.5)** · [Map setup](radio-map/README.md)
+
+**[Download base modules v1.1 for Apple Silicon](https://github.com/thejasonhowell/sdrpp-brown-modules/releases/tag/v1.1)** · [Installation and rollback](release/INSTALL.md)
 
 | Apple Silicon download | Required app build | Included |
 | --- | --- | --- |

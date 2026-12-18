@@ -1,0 +1,86 @@
+<!doctype html><meta charset=utf-8><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob: https://tile.openstreetmap.org https://mesonet.agron.iastate.edu; connect-src https://celestrak.org"><style>/*LEAFLET*/
+body{margin:0;background:#101e2a;color:#d6e6ef;font:14px system-ui}#map{position:absolute;inset:0 0 0 248px;background:#142531}aside{width:216px;padding:16px;overflow:auto;position:absolute;top:0;bottom:0}h2{margin:0;color:white}small{color:#a5c2d9}label{display:block;margin:8px 0}button,input{accent-color:#36cab9}button{border:0;border-radius:6px;background:#17635f;color:white;padding:7px 10px;cursor:pointer}button:hover{background:#16877d}.dark .street{filter:invert(1) hue-rotate(180deg) brightness(.86)}.dot{font:700 21px system-ui;text-shadow:0 1px 4px black,-1px -1px 2px black}.leaflet-popup-content{white-space:pre-line;font:14px system-ui}hr{border:0;border-top:1px solid #314352;margin:16px 0}#detail{overflow-wrap:anywhere;white-space:pre-line}#trail{width:115px}
+</style><div id="map" class="dark"></div><aside><h2>Radio Map</h2><small id="status">Waiting for Brown</small><p><button id="home">Home</button> <button id="fit">Fit tracks</button></p><div id="layers"></div><hr>
+<label>Trail <input type=range id=trail min=0 max=120 value=20> <span id=minutes>20</span>m</label>
+<label><input type=checkbox id=dark checked> Dark map</label>
+<label><input type=checkbox id=street> OpenStreetMap · online</label>
+<label><input type=checkbox id=radar> US radar · online</label>
+<button id=orbits>Fetch amateur orbits + ISS</button><p><small id=notice>Online layers contact external services. Tiles use WebKit’s cache.</small></p>
+<hr><div id=detail>Select a station for distance, bearing and tuning.</div></aside>
+<script>/*LEAFLETJS*/</script><script>/*SAT*/</script>
+<script>
+const $=id=>document.getElementById(id),map=L.map('map',{worldCopyJump:true}).setView([39,-96],4)
+const base=L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{className:'street',maxZoom:19,attribution:'© OpenStreetMap contributors'})
+const radar=L.tileLayer('https://mesonet.agron.iastate.edu/cache/tile.py/1.0.0/nexrad-n0q-900913/{z}/{x}/{y}.png',{opacity:.65,maxNativeZoom:10,attribution:'IEM / NEXRAD'})
+for(const [key,obj] of [['street',base],['radar',radar]]) $(key).onchange=e=>e.target.checked?obj.addTo(map):obj.remove()
+$('dark').onchange=e=>$('map').classList.toggle('dark',e.target.checked)
+$('trail').oninput=e=>$('minutes').textContent=e.target.value
+const types={Aircraft:['✈','#52defc'],Marine:['⚓︎','#61a6ff'],APRS:['◆','#e9a5ff'],Repeaters:['▲','#eecc65'],Weather:['☂︎','#67e6a5'],Balloons:['◉','#ff8764'],HF:['✦','#f299cc'],Satellites:['✧','#fff']}
+const layers={},tracks=new Map()
+for(const [k,[icon,color]] of Object.entries(types)){
+ layers[k]=L.layerGroup().addTo(map)
+ let label=document.createElement('label')
+ label.innerHTML='<input checked type=checkbox> <b style="color:'+color+'">'+icon+'</b> '+k
+ label.firstChild.onchange=e=>e.target.checked?layers[k].addTo(map):layers[k].remove()
+ $('layers').append(label)
+}
+function grid(g){
+ if(!/^[A-R]{2}[0-9]{2}([A-X]{2}([0-9]{2})?)?$/i.test(g))return null
+ g=g.toUpperCase()
+ return [1,0].map(i=>(10*(g.charCodeAt(i)-65)+Number(g[2+i])-90+(g.length<6?.5:(g.charCodeAt(4+i)-65+(g.length<8?.5:(Number(g[6+i])+.5)/10))/24))*(2-i))
+}
+let origin,marker,selection,lastGrid,orbits=[]
+$('home').onclick=()=>origin&&map.setView(origin,9)
+$('fit').onclick=()=>{const pts=[...tracks.values()].filter(t=>map.hasLayer(t.group)).map(t=>t.pin.getLatLng());if(pts.length)map.fitBounds(pts,{maxZoom:12,padding:[30,30]})}
+function geo(a,b){
+ const r=Math.PI/180,x=a[0]*r,y=b[0]*r,d=(b[1]-a[1])*r
+ return (map.distance(a,b)/1609.344).toFixed(1)+' mi  ·  '+((Math.atan2(Math.sin(d)*Math.cos(y),Math.cos(x)*Math.sin(y)-Math.sin(x)*Math.cos(y)*Math.cos(d))/r+360)%360).toFixed(0)+'° true'
+}
+function show(t){
+ selection=t
+ const [k,id,text,x,y,f,stamp]=t.row,box=$('detail')
+ box.textContent=[id,k,text,x.toFixed(4)+', '+y.toFixed(4),origin?geo(origin,[x,y]):'',stamp?new Date(stamp*1000).toLocaleTimeString():''].filter(Boolean).join('\n')
+ if(f>0&&f<=6000){let btn=document.createElement('button');btn.textContent='Tune '+f+' MHz';btn.onclick=()=>window.webkit.messageHandlers.tune.postMessage(f);box.append(document.createElement('p'),btn)}
+}
+function update(row,now){
+ let [k,id,text,x,y,f,stamp]=row
+ if(!Object.hasOwn(types,k)||!Number.isFinite(x)||!Number.isFinite(y)||Math.abs(x)>90||Math.abs(y)>180||stamp&&now-stamp>7200)return
+ let key=k+'|'+id,t=tracks.get(key),group=layers[k],p=[x,y], [icon,color]=types[k]
+ if(!t){
+  const node=document.createElement('span');node.textContent=id
+  const pin=L.marker(p,{icon:L.divIcon({className:'dot',html:'<span style="color:'+color+'">'+icon+'</span>',iconSize:[20,24]})}).bindTooltip(node).addTo(group)
+  t={pin,group,history:[],line:L.polyline([],{color,weight:2,opacity:.7}).addTo(group)}
+  pin.on('click',()=>show(t));tracks.set(key,t)
+ }
+ t.row=row;t.active=now;t.pin.setLatLng(p)
+ if(stamp&&stamp!==t.last){t.history.push([stamp,p]);t.last=stamp}
+ t.history=t.history.filter(a=>now-a[0]<=7200).slice(-1000)
+ t.line.setLatLngs(k==='HF'&&origin?[origin,p]:t.history.filter(a=>now-a[0]<$('trail').value*60).map(a=>a[1]))
+}
+window.receive=([g,rows])=>{
+ let now=Math.floor(Date.now()/1000)
+ if(g!==lastGrid){lastGrid=g;origin=grid(g);if(marker)marker.remove();if(origin){marker=L.circleMarker(origin,{radius:6,color:'#fff'}).addTo(map);$('home').click()}}
+ for(const row of rows)update(row,now)
+ const date=new Date()
+ for(const [id,s] of orbits){
+  try{let v=satellite.propagate(s,date).position;if(!v)continue
+  let a=satellite.eciToGeodetic(v,satellite.gstime(date))
+  update(['Satellites',id,Math.round(a.height)+' km • predicted',a.latitude*180/Math.PI,a.longitude*180/Math.PI,0,now],now)}catch{}
+ }
+ for(const [key,t] of tracks)if(now-t.active>3){t.group.removeLayer(t.pin);t.group.removeLayer(t.line);tracks.delete(key);if(selection===t){selection=null;$('detail').textContent='Contact expired'}}
+ $('status').textContent=(origin?g.toUpperCase():'Set My Grid')+'  ·  '+tracks.size+' markers'
+}
+$('orbits').onclick=async()=>{
+ $('orbits').disabled=true
+ try{let result=[]
+ for(let q of ['GROUP=amateur','CATNR=25544']){
+ let r=await fetch('https://celestrak.org/NORAD/elements/gp.php?'+q+'&FORMAT=TLE')
+ if(!r.ok)throw Error()
+ let lines=(await r.text()).trim().split(/\r?\n/)
+ for(let i=0;i+2<lines.length;i+=3)if(lines[i+1].startsWith('1 ')&&lines[i+2].startsWith('2 '))result.push([lines[i].trim(),satellite.twoline2satrec(lines[i+1],lines[i+2])])
+ }
+ if(!result.length)throw Error()
+ orbits=result;$('notice').textContent='Predicted positions from CelesTrak elements'
+ }catch{$('notice').textContent='Orbit download failed. Check connectivity.';$('orbits').disabled=false}
+}
+</script>

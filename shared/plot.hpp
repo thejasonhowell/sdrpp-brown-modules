@@ -4,7 +4,7 @@
 #include <gui/gui.h>
 #endif
 struct Target {
-  string name;
+  string name, destination;
   double lat = 999, lon = 999;
   int alt = -1;
   double speed = -1, course = -1;

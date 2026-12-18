@@ -8,6 +8,8 @@
 #define IQ_RATE 2000000
 #define IQ_BW 2000000
 #define MIN_RATE 2000000
+#define MAP_LAYER "Aircraft"
+#define MAP_FREQ 1090
 #include "../shared/plot.hpp"
 struct Pair {
   double lat[2] = {}, lon[2] = {};

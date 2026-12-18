@@ -22,6 +22,8 @@ inline unsigned crc(const unsigned char *p, int size, unsigned c) {
 }
 struct Location {
   double lat, lon;
+  time_t seen = time(nullptr);
+  string info;
 };
 struct Packet {
   int last = 0;
@@ -291,6 +293,9 @@ struct Detector {
         c = ' ';
     packet = call + "  " + body;
     note(packet);
+    if (body.empty()) return;
+    if (body[0] == ':' && points.count(call))
+      points[call].info = body;
     if (body[0] == '/' || body[0] == '@') {
       if (body.size() < 9)
         return;
@@ -308,7 +313,7 @@ struct Detector {
       }
       double lat = 90 - code[0] / 380926., lon = code[1] / 190463. - 180;
       if (abs(lat) <= 90 && abs(lon) <= 180 && points.size() < 500)
-        points[call] = {lat, lon};
+        points[call] = {lat, lon, time(nullptr), body};
       return;
     }
     if (body.size() < 20)
@@ -325,7 +330,7 @@ struct Detector {
     lat = (a + m / 60) * (ns == 'N' ? 1 : -1);
     lon = (c + l / 60) * (ew == 'E' ? 1 : -1);
     if (abs(lat) <= 90 && abs(lon) <= 180 && points.size() < 500)
-      points[call] = {lat, lon};
+      points[call] = {lat, lon, time(nullptr), body};
   }
   static double power(const float *x, int len, double hz, int sr) {
     double w = 2 * cos(2 * M_PI * hz / sr), a = 0, b = 0;

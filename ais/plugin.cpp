@@ -7,6 +7,8 @@
 #define IQ_RATE 96000
 #define IQ_BW 85000
 #define MIN_RATE 192000
+#define MAP_LAYER "Marine"
+#define MAP_FREQ 162
 #include "../shared/plot.hpp"
 static unsigned fcs(const vector<int> &v) {
   unsigned c = 65535;
@@ -122,6 +124,15 @@ struct Decoder : Plot {
         name += char(c < 32 ? c + 64 : c);
       }
       targets[id].name = name;
+      if (type == 5 && v.size() >= 422) {
+        string dest;
+        for (int j=0;j<20;j++) {
+          int c=bits(v,302+6*j,6);
+          if(!c) break;
+          dest += char(c<32 ? c+64 : c);
+        }
+        targets[id].destination=dest;
+      }
     } else
       return;
     report(id);

@@ -1,4 +1,5 @@
 #include "activity.hpp"
+#include "../shared/mapfeed.hpp"
 #include <dlfcn.h>
 #include <dsp/sink/handler_sink.h>
 #include <gui/gui.h>
@@ -258,6 +259,17 @@ class Monitor : public ModuleManager::Instance {
   }
 
 public:
+#ifdef BROWN_MAP
+  BrownFeed mapFeed = [this](auto &out) {
+    unique_lock<mutex> g(m, try_to_lock);
+    if (!g) return;
+    for (auto &[id,p] : d.points)
+      out.push_back({"APRS", id, p.info, p.lat,p.lon,144.39,p.seen});
+  };
+  void *getInterface(const char *key) override {
+    return !strcmp(key,"RadioMap/1") ? &mapFeed : nullptr;
+  }
+#endif
   Monitor(string n) : name(n == "Peoria Decoder" ? "Signal Decoder" : n) {
     if (name != n) {
       for (auto &entry : gui::menu.order)

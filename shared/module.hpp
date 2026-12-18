@@ -1,5 +1,6 @@
 #pragma once
 #include <atomic>
+#include "mapfeed.hpp"
 #include <dsp/sink/handler_sink.h>
 #include <gui/gui.h>
 #include <signal_path/signal_path.h>
@@ -173,6 +174,24 @@ struct Receiver : ModuleManager::Instance {
     sigpath::sinkManager.onStreamUnregister.bindHandler(&removal);
 #endif
   }
+#if defined(BROWN_MAP) && defined(MAP_LAYER)
+  BrownFeed mapFeed = [this](auto &out) {
+    unique_lock<mutex> g(lock,try_to_lock);
+    if (!g) return;
+    for (auto &[id,t] : decoder->targets) {
+      if(!t.last) continue;
+      string s=t.name;
+      if(!t.destination.empty()) s+=" to "+t.destination;
+      if(t.alt!=-1) s+=" "+to_string(t.alt)+" ft";
+      if(t.speed>=0) s+=" "+to_string(int(t.speed))+" kt";
+      if(t.course>=0) s+=" "+to_string(int(t.course))+" deg COG";
+      out.push_back({MAP_LAYER,id,s,t.lat,t.lon,MAP_FREQ,t.last});
+    }
+  };
+  void *getInterface(const char *key) override {
+    return !strcmp(key,"RadioMap/1") ? &mapFeed : nullptr;
+  }
+#endif
   ~Receiver() {
     stop();
     gui::waterfall.onFFTRedraw.unbindHandler(&redraw);
