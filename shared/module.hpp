@@ -123,6 +123,9 @@ struct Receiver : ModuleManager::Instance {
     channel = nullptr;
 #endif
     stream = nullptr;
+#ifdef BATCH_CAPTURE
+    decoder->block.clear();
+#endif
   }
   void draw() {
     if (!enabled)
@@ -187,6 +190,17 @@ struct Receiver : ModuleManager::Instance {
       if(t.course>=0) s+=" "+to_string(int(t.course))+" deg COG";
       out.push_back({MAP_LAYER,id,s,t.lat,t.lon,MAP_FREQ,t.last});
     }
+  };
+  void *getInterface(const char *key) override {
+    return !strcmp(key,"RadioMap/1") ? &mapFeed : nullptr;
+  }
+#endif
+#ifdef WSPR
+  BrownFeed mapFeed = [this](auto &out) {
+    unique_lock<mutex> g(lock,try_to_lock);
+    if(!g)return;
+    decoder->poll();
+    for(auto &e:decoder->heard)out.push_back(e.second);
   };
   void *getInterface(const char *key) override {
     return !strcmp(key,"RadioMap/1") ? &mapFeed : nullptr;
