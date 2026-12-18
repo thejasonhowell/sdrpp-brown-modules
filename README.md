@@ -1,5 +1,7 @@
 # SDR++ Brown Modules
 
+**[Broadcast Survey and HD Radio v1.7](broadcast/README.md)** · [Apple Silicon download](https://github.com/thejasonhowell/sdrpp-brown-modules/releases/tag/v1.7) · Install after v1.6.6 for stitched sweeps, FM/HD scans, DX logs, AM Explorer and multiplex analysis.
+
 **[Advanced decoders v1.6.6](advanced/README.md)** · [Source release](https://github.com/thejasonhowell/sdrpp-brown-modules/releases/tag/v1.6.6)
 
 For the full Brown setup, install the v1.1 base, then Radio Map v1.5 and the v1.6.6 source build. The advanced pack adds Voice Monitor, M17, WSPR, Text Modes, ISM Sensors, UAT 978, HD Radio and RDS Plus. It updates DSD Legacy. Brown supplies FT8/FT4 and Radiosonde. Standard uses the v1.1 package only.

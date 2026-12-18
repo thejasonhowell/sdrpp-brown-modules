@@ -221,6 +221,21 @@ struct Receiver : ModuleManager::Instance {
     return !strcmp(key,"RadioMap/1") ? &mapFeed : nullptr;
   }
 #endif
+#ifdef HD_PANEL
+  BroadcastLink broadcast{
+    [this](){return running?decoder->report(hz):BroadcastReport{};},
+    [this](int p){
+      if(p<0||p>8)return;
+      if(!running&&p)start();
+      if(running){
+        lock_guard<mutex> guard(decoder->state);
+        decoder->select(max(1,p),p!=0);
+      }
+    }};
+  void *getInterface(const char *key) override {
+    return !strcmp(key,"Broadcast/1")?&broadcast:nullptr;
+  }
+#endif
   ~Receiver() {
     stop();
     gui::waterfall.onFFTRedraw.unbindHandler(&redraw);
