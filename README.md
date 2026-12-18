@@ -1,6 +1,6 @@
 # SDR++ Brown Modules
 
-Two independent, community-maintained modules for [SDR++ Brown](https://github.com/sannysanoff/SDRPlusPlusBrown). Install either one or use them together.
+Independent, community-maintained modules for [SDR++ Brown](https://github.com/sannysanoff/SDRPlusPlusBrown). Install individual modules or use them together.
 
 | Module | What it adds |
 | --- | --- |
@@ -29,3 +29,11 @@ SAME decoding is experimental. Use official warning services for safety decision
 ## License
 
 See [COPYING](COPYING) for the GPLv3 license. The DSD Legacy build downloads upstream sources that retain their own licenses and attribution.
+
+## Additional modules
+
+* [Spectrum Tools](spectrum-tools/) adds live peak labels, estimated widths, scrolling local or UTC time and a US band guide.
+
+### Installing additional modules
+
+Build inside each module directory. Copy its dylib into `~/Library/Application Support/sdrpp-brown/`. With Brown closed and your settings backed up, append the absolute path to the modules array in config.json and add an entry to moduleInstances using the name and module ID from its README. For example, the entry for Spectrum Tools is `"Spectrum Tools":{"enabled":true,"module":"spectrum_tools"}`. Preserve other entries. Remove those entries to uninstall. The shared build script targets the macOS app and requires the same headers as Signal Decoder.
