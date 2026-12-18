@@ -1,0 +1,2 @@
+# POCSAG
+Build with `bash ../shared/build.sh pocsag_rx`. Instance POCSAG, ID pocsag_rx. Center Radio on a paging transmission you have permission to receive. This receiver uses its own FM discriminator and tests both polarities at 512, 1200 and 2400 baud. It checks BCH and parity and drops damaged codewords. It treats function 0 as numeric and the other functions as alphanumeric. Display is local and transient. Reset clears the panel.

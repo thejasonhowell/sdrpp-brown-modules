@@ -1,0 +1,20 @@
+#define TEST
+#include "plugin.cpp"
+#include <cassert>
+int main() {
+  Decoder d;
+  double phase = 0;
+  for (int i = 0; i < 5359 * 5; i++) {
+    double ms = fmod(i / 12., 446.446);
+    double f = ms < 4.862     ? 1200
+               : ms < 5.434   ? 1500
+               : ms < 152.438 ? 2300
+               : ms < 299.442 ? 1900
+                              : 1500;
+    phase += 2 * M_PI * f / 12000;
+    d.feed(.8 * sin(phase));
+  }
+  assert(d.row >= 4);
+  assert(d.pixels[150] < 10 && d.pixels[151] > 245 &&
+         abs(d.pixels[152] - 128) < 5);
+}

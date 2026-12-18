@@ -1,0 +1,2 @@
+# CW Reader
+Build with `bash ../shared/build.sh cw_reader`. Instance CW Reader, ID cw_reader. Start Brown on the Radio VFO in CW or USB with an audible tone. Press Start, match Pitch to the tone and use a narrow filter. Set speed initializes the timing. Automatic tracking adjusts character timing. Decodes international Morse letters and digits. Weak signals, nearby tones and irregular keying can cause errors.

@@ -1,0 +1,2 @@
+# SSTV
+Build with `bash ../shared/build.sh sstv_rx`. Instance SSTV, ID sstv_rx. Receives analog Martin M1 at 320 by 256 using the main Radio audio stream. Tune USB or FM as appropriate, start near the beginning of a picture, and reset before the next one. Line sync uses the 1200 Hz pulse. Other modes and automatic VIS selection are not implemented. Save BMP writes the received rows to Brown’s settings directory. Use a clean audio passband covering 1200–2300 Hz.

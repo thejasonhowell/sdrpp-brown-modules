@@ -37,3 +37,9 @@ See [COPYING](COPYING) for the GPLv3 license. The DSD Legacy build downloads ups
 ### Installing additional modules
 
 Build inside each module directory. Copy its dylib into `~/Library/Application Support/sdrpp-brown/`. With Brown closed and your settings backed up, append the absolute path to the modules array in config.json and add an entry to moduleInstances using the name and module ID from its README. For example, the entry for Spectrum Tools is `"Spectrum Tools":{"enabled":true,"module":"spectrum_tools"}`. Preserve other entries. Remove those entries to uninstall. The shared build script targets the macOS app and requires the same headers as Signal Decoder.
+
+* [CW Reader](cw/) decodes Morse letters and digits from a selected audio tone.
+* [SSTV](sstv/) receives Martin M1 color pictures and saves BMP files.
+* [POCSAG](pocsag/) displays validated numeric and text pages from authorized signals.
+
+New decoders are opt-in per session. Start the main Radio receiver, expand one module and use Start. Stop before changing sources, switching modes or retuning. Reset clears that module's state. CW and image modes use Radio audio, preferably 48 kHz. Data decoders take their own channel from Brown's IQ stream. Each new directory includes a standalone generated-signal or frame test. Run `clang++ -std=c++17 -O2 test.cpp -o test && ./test` from it.
