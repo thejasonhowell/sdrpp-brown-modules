@@ -33,6 +33,12 @@ s=s[:a]+'''        short DSD::getSample() {
         }
 
 '''+s[b:];p.write_text(s)
+edit('dsp/dsd.h','int status_last_nac = 0;', 'int status_last_nac = 0;\n        int status_alg = -1;')
+edit('dsp/dsd.h','bool unmute_encrypted_p25 = true;', 'bool unmute_encrypted_p25 = false;')
+edit('dsp/dsd_p25.cpp','if (p25enc == 1) {','status_alg = strtol(algid, NULL, 2);\n      if (p25enc == 1) {')
+edit('demodulators/olddsd.h','Last P25 nac: %d', 'Last P25 NAC: 0x%03X')
+edit('demodulators/olddsd.h','ImGui::TextColored(p25_color,', '''if (view.status_alg >= 0) ImGui::Text("Last P25 ALGID 0x%02X • %s",view.status_alg,view.status_alg==128?"clear":view.status_alg==0?"unknown":"encryption indicated");
+            ImGui::TextColored(p25_color,''')
 # Publish a consistent copy for the GUI instead of reading worker-owned strings.
 p=Path("src/dsp/dsd.h");s=p.read_text();a=s.index('        bool status_sync = false;',s.index('class DSD :'));b=s.index('    private:',a)
 fields=s[a:b];names=[line.split()[1] for line in fields.splitlines() if 'status_' in line]
