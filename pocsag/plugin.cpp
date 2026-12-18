@@ -1,3 +1,5 @@
+#define Decoder pocsag_rx_Decoder
+#define Receiver pocsag_rx_Receiver
 #define MODULE_ID "pocsag_rx"
 #define DESCRIPTION                                                             \
   "POCSAG • Tune the channel center. Decode only authorized paging traffic. " \

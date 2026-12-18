@@ -1,13 +1,15 @@
+#define Decoder sstv_rx_Decoder
+#define Receiver sstv_rx_Receiver
 #define MODULE_ID "sstv_rx"
 #define DESCRIPTION                                                            \
-  "Analog SSTV • Martin M1 • Use USB or FM audio. Start before the first " \
+  "Analog SSTV • Martin M1 • Use USB or FM audio. Start before the first "     \
   "line sync."
 #define AUDIO
 #include "../shared/raster.hpp"
 struct Decoder : Raster {
   Decoder() : Raster(320, 256) {}
   vector<float> buf;
-  int wait = 0;
+
   void feed(float v) {
     if (row >= 256)
       return;
@@ -16,18 +18,22 @@ struct Decoder : Raster {
       return;
     int pos = -1;
     for (int i = 0; i <= int(buf.size()) - 5360; i += 2) {
-      if (energy(buf.data() + i, 54, 1200) > 1e-9 &&
-          energy(buf.data() + i, 54, 1200) >
-              4 * energy(buf.data() + i, 54, 1500) &&
-          energy(buf.data() + i + 61, 40, 1200) <
-              .55 * energy(buf.data() + i, 54, 1200)) {
+      // Compare coherent sync power against all audio in this window.
+      double total = 0;
+      for (int j = 0; j < 54; j++)
+        total += buf[i + j] * buf[i + j];
+      double sync = energy(buf.data() + i, 54, 1200);
+      if (sync < 1e-9 || sync < 1.55 * total / 54)
+        continue;
+      if (sync > 4 * energy(buf.data() + i, 54, 1500) &&
+          energy(buf.data() + i + 61, 40, 1200) < .55 * sync) {
         pos = i;
         break;
       }
     }
     if (pos < 0) {
       buf.erase(buf.begin(), buf.begin() + size_t(20));
-      wait++;
+
       return;
     }
     for (int j = 0; j < 3; j++)

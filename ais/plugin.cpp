@@ -1,3 +1,5 @@
+#define Decoder ais_rx_Decoder
+#define Receiver ais_rx_Receiver
 #define MODULE_ID "ais_rx"
 #define DESCRIPTION                                                            \
   "Tune Radio to 162.000 MHz for both AIS channels. Use at least 192 kS/s."

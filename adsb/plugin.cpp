@@ -1,3 +1,5 @@
+#define Decoder adsb_rx_Decoder
+#define Receiver adsb_rx_Receiver
 #define MODULE_ID "adsb_rx"
 #define DESCRIPTION                                                            \
   "1090ES • Center Radio on 1090 MHz. Use 2.4 MS/s or higher with no "       \

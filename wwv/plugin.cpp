@@ -1,3 +1,5 @@
+#define Decoder wwv_rx_Decoder
+#define Receiver wwv_rx_Receiver
 #define MODULE_ID "wwv_rx"
 #define DESCRIPTION                                                            \
   "WWV / WWVH • Center on an AM time station. Allow two minutes for a full " \

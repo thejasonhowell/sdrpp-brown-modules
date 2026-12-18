@@ -1,3 +1,5 @@
+#define Decoder wefax_rx_Decoder
+#define Receiver wefax_rx_Receiver
 #define MODULE_ID "wefax_rx"
 #define DESCRIPTION                                                            \
   "Radiofax • Tune USB for 1500 Hz black and 2300 Hz white. Start during "   \

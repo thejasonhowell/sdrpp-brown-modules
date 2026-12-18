@@ -2,6 +2,13 @@
 #include "plugin.cpp"
 #include <cassert>
 int main() {
+  Decoder noise;
+  unsigned state = 7;
+  for (int i = 0; i < 120000; i++) {
+    state = 1664525 * state + 1013904223;
+    noise.feed(int(state) / 2147483648.);
+  }
+  assert(noise.row == 0);
   Decoder d;
   double phase = 0;
   for (int i = 0; i < 5359 * 5; i++) {

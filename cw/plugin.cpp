@@ -1,3 +1,5 @@
+#define Decoder cw_reader_Decoder
+#define Receiver cw_reader_Receiver
 #define MODULE_ID "cw_reader"
 #define DESCRIPTION                                                            \
   "CW audio • Tune the tone to the selected pitch. Use a narrow filter."

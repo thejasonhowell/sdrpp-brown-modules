@@ -1,3 +1,5 @@
+#define Decoder acars_rx_Decoder
+#define Receiver acars_rx_Receiver
 #define MODULE_ID "acars_rx"
 #define DESCRIPTION                                                            \
   "VHF ACARS • Center Radio on one AM channel. Local checksum-verified "       \
