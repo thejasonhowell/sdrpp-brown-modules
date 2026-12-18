@@ -1,5 +1,7 @@
 # SDR++ Brown Modules
 
+**[Download v1.0 for Apple Silicon](https://github.com/thejasonhowell/sdrpp-brown-modules/releases/tag/v1.0)** · [Installation and rollback](release/INSTALL.md)
+
 Independent, community-maintained modules for [SDR++ Brown](https://github.com/sannysanoff/SDRPlusPlusBrown). Install individual modules or use them together.
 
 | Module | What it adds |

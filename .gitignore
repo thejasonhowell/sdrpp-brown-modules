@@ -9,3 +9,5 @@ test
 verify
 .DS_Store
 /brown
+
+__pycache__/
