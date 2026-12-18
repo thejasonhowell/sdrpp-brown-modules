@@ -1,0 +1,7 @@
+# DSD Legacy for Brown on Apple Silicon
+
+This is a local repair for the June 13, 2025 build. It uses a separate module named dsd_legacy for both DSD and DSD Legacy. Leave the original application bundle intact. The legacy reader now copies each bounded block and consumes it from index zero. The UI reads a synchronized status snapshot. Mode IDs and bookmark compatibility are retained.
+
+Place Brown revision ec20cc23be2285d2f61c48482bd683652d5e73f4 at ../brown relative to this folder. Run bash prepare.sh from this folder. Requires clang, Python 3, CMake and the dependencies in the main README. This downloads the same IT++ and mbelib revisions used by Brown. Upstream licensing applies to those sources. The stress harness uses generated noise and D-STAR sync words, discards audio, and exits after decoder teardown. It does not validate voice intelligibility.
+
+With Brown closed, back up config.json and radio_config.json in ~/Library/Application Support/sdrpp-brown. Copy dsd_legacy.dylib into that folder, append its absolute path to the modules array in config.json, and change the module value for the existing VHF Digital Modes instance from ch_extravhf_decoder to dsd_legacy. Do not create a second instance. Reopen Brown and choose Radio → DSD Legacy. Regular DSD remains available for DMR. For rollback quit Brown, restore the saved configuration and move the new dylib out of the folder. Do not select the original OLD DSD on this build.

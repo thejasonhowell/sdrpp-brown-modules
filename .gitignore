@@ -1,0 +1,11 @@
+*.sqlite*
+*.csv
+*.json
+*.dylib
+*.log
+testdir/
+host
+test
+verify
+.DS_Store
+/brown
