@@ -11,3 +11,7 @@ verify
 /brown
 
 __pycache__/
+
+/standard
+/build/
+/dependencies/

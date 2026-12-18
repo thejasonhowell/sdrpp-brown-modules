@@ -3,6 +3,7 @@
 #ifndef TEST
 #include <OpenGL/gl3.h>
 #include <gui/gui.h>
+#include <core.h>
 #endif
 struct Raster : Output {
   int width, height, row = 0;
@@ -52,7 +53,11 @@ struct Raster : Output {
   void show(const string &kind, int view) {
     if (row && ImGui::Button("Save BMP")) {
       auto path =
+#ifdef SDRPP_STANDARD
+          filesystem::path(core::args["root"].s()) /
+#else
           filesystem::path(core::getRoot()) /
+#endif
           (kind + "-" +
            to_string(chrono::system_clock::now().time_since_epoch().count()) +
            ".bmp");

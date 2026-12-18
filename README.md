@@ -1,6 +1,13 @@
 # SDR++ Brown Modules
 
-**[Download v1.0 for Apple Silicon](https://github.com/thejasonhowell/sdrpp-brown-modules/releases/tag/v1.0)** · [Installation and rollback](release/INSTALL.md)
+**[Download v1.1 for Apple Silicon](https://github.com/thejasonhowell/sdrpp-brown-modules/releases/tag/v1.1)** · [Installation and rollback](release/INSTALL.md)
+
+| Apple Silicon download | Required app build | Included |
+| --- | --- | --- |
+| [Brown v1.1](https://github.com/thejasonhowell/sdrpp-brown-modules/releases/download/v1.1/SDRpp-Brown-Modules-v1.1-macOS-arm64.zip) | 1.2.1-brown, Nov 23, 2026 | All 11 modules |
+| [Standard v1.1](https://github.com/thejasonhowell/sdrpp-brown-modules/releases/download/v1.1/SDRpp-Standard-Modules-v1.1-macOS-arm64.zip) | 1.3.2, Nov 18, 2026 | Nine experimental ports. DSD Legacy and Spectrum Tools require Brown. |
+
+Both packages require macOS 15 or later. Check the build date in the window title. For Brown built June 13, 2025 use [v1.0](https://github.com/thejasonhowell/sdrpp-brown-modules/releases/tag/v1.0). The v1.1 installer checks the host core, supports preview and saves a settings backup. [Rebuild from source](release/BUILD.md).
 
 Independent, community-maintained modules for [SDR++ Brown](https://github.com/sannysanoff/SDRPlusPlusBrown). Install individual modules or use them together.
 
@@ -8,7 +15,6 @@ Independent, community-maintained modules for [SDR++ Brown](https://github.com/s
 | --- | --- |
 | [Signal Decoder](signal-decoder/) | CTCSS, DCS, DTMF, MDC1200, APRS positions, NOAA SAME headers and searchable DMR call history |
 | [DSD Legacy](dsd-legacy/) | A repair for crashes in the legacy digital voice decoder used for D-STAR and NXDN. Keeps regular DSD available for DMR. |
-
 | [Spectrum Tools](spectrum-tools/) | Automatic peak labels, bandwidth estimates, US band guide and local or UTC waterfall time marks |
 | [CW Reader](cw/) | Morse text from an adjustable audio tone |
 | [SSTV](sstv/) | Martin M1 color images with BMP export |
@@ -21,13 +27,15 @@ Independent, community-maintained modules for [SDR++ Brown](https://github.com/s
 
 ## Compatibility
 
-Developed against SDR++ Brown 1.2.1-brown for Apple Silicon, built June 13, 2025. Other builds may use different binary interfaces. The scripts expect the app at `/Applications/SDR++Brown.app`. This is an independent project.
+Developed against SDR++ Brown 1.2.1-brown for Apple Silicon, built November 23, 2026. Other builds may use different binary interfaces. The scripts expect the app at `/Applications/SDR++Brown.app`. This is an independent project.
 
-From this repository's root, fetch the matching Brown sources once.
+From this repository's root, fetch the matching sources for both hosts once.
 
 ```sh
 git clone https://github.com/sannysanoff/SDRPlusPlusBrown.git brown
-git -C brown checkout ec20cc23be2285d2f61c48482bd683652d5e73f4
+git -C brown checkout c4535db9403c85e0088496f609ed04aa1fba6feb
+git clone https://github.com/AlexandreRouma/SDRPlusPlus.git standard
+git -C standard checkout bad387c032d7299b6927a0c462cf98eaedaba835
 ```
 
 Follow the module links above for builds, tests and installation. Quit Brown and back up its configuration before editing it. Modules load from Application Support, leaving the signed application intact.

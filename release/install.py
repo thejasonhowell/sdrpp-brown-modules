@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""SDR++ Brown Modules v1.0. Select explicit module IDs or install the complete set."""
+"""SDR++ Modules v1.1. Select explicit module IDs or install the complete set."""
 import argparse
 import hashlib
 import json
@@ -24,9 +24,23 @@ MODULES = {
     "wefax_rx": "WEFAX",
     "wwv_rx": "WWV",
 }
-ROOT = Path.home() / "Library/Application Support/sdrpp-brown"
+TARGET = "brown"  # Set when packaging
+STANDARD = TARGET == "standard"
+if STANDARD:
+    del MODULES["dsd_legacy"], MODULES["spectrum_tools"]
+APP = "SDR++.app" if STANDARD else "SDR++Brown.app"
+PROFILE = "sdrpp" if STANDARD else "sdrpp-brown"
+CORE_HASH = ("e27fe4b159fd0b4fdb732ebd63bad68f30026a93c62356c4618cc9bef9e3a044" if STANDARD
+             else "ef766689f7a3ed2af3f5c77f00239ebef51d082a09a8a9e4a8a8be097839035c")
+ROOT = Path.home() / "Library/Application Support" / PROFILE
 PACKAGE = Path(__file__).resolve().parent
-VERSION = "Brown-Modules-v1.0"
+VERSION = TARGET.title() + "-Modules-v1.1"
+
+
+def check_host():
+    core = Path("/Applications") / APP / "Contents/Frameworks/libsdrpp_core.dylib"
+    if not core.is_file() or hashlib.sha256(core.read_bytes()).hexdigest() != CORE_HASH:
+        raise SystemExit(f"Unsupported {APP} build. Check the build date and path in INSTALL.md.")
 
 
 def check_closed():
@@ -37,7 +51,7 @@ def check_closed():
 def replace_config(path, original, data):
     check_closed()
     if path.read_bytes() != original:
-        raise SystemExit("Settings changed. Quit Brown and retry.")
+        raise SystemExit("Settings changed. Quit SDR++ and retry.")
     stamp = datetime.now().strftime("%Y%m%d-%H%M%S-%f")
     backup = path.with_name("config-before-" + VERSION + "-" + stamp + ".json")
     with backup.open("xb") as f:
@@ -84,6 +98,8 @@ def install(root, package, selected, dry):
         paths.append(str(dest))
         plan.append((src, dest))
         print(title, "->", dest)
+    if any("Brown-Modules-v1.0" in Path(x).parts for x in paths):
+        raise SystemExit("Upgrade all active v1.0 modules together to avoid mixing incompatible builds.")
     if dry:
         print("Preview only. No files changed.")
         return
@@ -98,7 +114,7 @@ def install(root, package, selected, dry):
                 os.replace(temp_file, dest)
     if cfg != json.loads(original):
         replace_config(path, original, json.dumps(cfg, indent=4).encode())
-    print("Ready. Launch SDR++ Brown.")
+    print("Ready. Launch " + APP + ".")
 
 
 def main():
@@ -111,7 +127,7 @@ def main():
         p.error("Use a native Apple Silicon Python on macOS.")
     path = ROOT / "config.json"
     if not path.is_file():
-        p.error("Start SDR++ Brown once, then quit it.")
+        p.error("Start " + APP + " once, then quit it.")
     if args.restore:
         file = args.restore.expanduser().resolve()
         if file.parent != ROOT.resolve() or not file.name.startswith("config-before-" + VERSION):
@@ -123,8 +139,9 @@ def main():
             replace_config(path, path.read_bytes(), before)
         print("Restore source:", file)
         return
-    if int(platform.mac_ver()[0].split(".")[0]) < 14:
-        p.error("These builds require macOS 14 or newer.")
+    if int(platform.mac_ver()[0].split(".")[0]) < 15:
+        p.error("These builds require macOS 15 or newer.")
+    check_host()
     install(ROOT, PACKAGE, list(dict.fromkeys(args.only or MODULES)), args.dry_run)
 
 
