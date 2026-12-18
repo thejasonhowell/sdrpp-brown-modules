@@ -49,3 +49,5 @@ New decoders are opt-in per session. Start the main Radio receiver, expand one m
 Both plot recent positions and trails relative to a configurable center. Each uses an independent VFO within the current SDR bandwidth. A single ordinary RTL-SDR cannot cover marine and aviation frequencies simultaneously.
 
 * [ACARS](acars/) decodes conventional VHF AM aircraft message blocks.
+* [WEFAX](wefax/) receives black-and-white HF radiofax images.
+* [WWV](wwv/) reads UTC date and time from 100 Hz AM broadcast time codes.
