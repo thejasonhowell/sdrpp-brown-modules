@@ -38,6 +38,8 @@ struct Receiver : ModuleManager::Instance {
         r.used = 0;
         r.sum = 0;
       }
+#elif defined(COMPLEX_INPUT)
+      r.decoder->feed({z.re, z.im});
 #elif defined(POWER)
       r.decoder->feed(z.re * z.re + z.im * z.im);
 #elif defined(AMPLITUDE)

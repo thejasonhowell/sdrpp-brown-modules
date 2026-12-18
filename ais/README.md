@@ -1,0 +1,2 @@
+# AIS
+Run `bash ../shared/build.sh ais_rx`. Instance AIS, ID ais_rx. Center Radio on **162.000 MHz** to receive 161.975 and 162.025 MHz together. Keep both channels inside the hardware passband. This local receiver checks HDLC frame checksums, plots positions from types 1–3, 18 and 19, and extracts names from types 5 and 24A. Coordinates are a local north-up projection. Enter a decimal center in latitude, longitude order. The 32-point trails and reports clear on Reset. For monitoring only.

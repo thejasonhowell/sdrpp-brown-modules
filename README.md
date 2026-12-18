@@ -43,3 +43,7 @@ Build inside each module directory. Copy its dylib into `~/Library/Application S
 * [POCSAG](pocsag/) displays validated numeric and text pages from authorized signals.
 
 New decoders are opt-in per session. Start the main Radio receiver, expand one module and use Start. Stop before changing sources, switching modes or retuning. Reset clears that module's state. CW and image modes use Radio audio, preferably 48 kHz. Data decoders take their own channel from Brown's IQ stream. Each new directory includes a standalone generated-signal or frame test. Run `clang++ -std=c++17 -O2 test.cpp -o test && ./test` from it.
+* [AIS](ais/) monitors both marine AIS channels.
+* [ADS-B](adsb/) receives 1090ES aircraft reports.
+
+Both plot recent positions and trails relative to a configurable center. Each uses an independent VFO within the current SDR bandwidth. A single ordinary RTL-SDR cannot cover marine and aviation frequencies simultaneously.
