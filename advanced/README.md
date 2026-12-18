@@ -8,7 +8,7 @@ Source builds for Apple Silicon. Use the pinned Brown Git checkout and build DSD
 
 Generated noise tests and module startup do not establish live voice quality. Privacy indications are protocol-specific.
 
-## Install v1.6.5
+## Install v1.6.6
 
 This is a source release. The helper programs use local dependencies. Start from a clean checkout with Apple command line tools, CMake, pkg-config, Python 3, FFTW, VOLK, GLFW, fmt, Homebrew codec2, librtlsdr, libusb and OpenSSL. Use the full upstream Brown checkout from the root README, including the M17 and libcorrect directories. WSJT-X in /Applications/wsjtx.app supplies wsprd. Install [Radio Map](../radio-map/README.md) first for the map and feeds. Standard SDR++ is unsupported by these additions.
 
@@ -33,7 +33,7 @@ Quit Brown before installing. Save the printed backup. To restore, quit Brown an
 | Radiosonde | Brown's included decoder supplies the most recent position to Radio Map. Select the correct sonde type. |
 | ISM Sensors | Tune 433.920 MHz. Four-second batches of IQ are decoded offline with rtl_433. |
 | UAT 978 | 978 MHz, at least 2.4 MS/s. Four-second IQ batches use dump978 and uat2text for UAT and FIS-B text. No navigation or safety use. |
-| HD Radio | Center on the FM station. Use 2.4 MS/s or more. Choose HD1 through HD8. Audio uses Mac output separately from Radio. ID3 depends on broadcaster support. |
+| HD Radio | Center on the FM station. Use 2.4 MS/s or more. Start the decoder and wait for Digital sync. Green buttons indicate programs with recent decoded audio. Click HD1 through HD8 to play only that digital program through Mac output. Uncheck HD only or stop the decoder to restore Radio. A gray channel may be silent. There is no analog fallback. ID3 depends on broadcaster support. |
 | RDS Plus | Center on the FM station, start and wait for valid groups. Displays PI, station text, AF list and RT+ title/artist when transmitted. Reset when changing stations. |
 
 Stop and reset before retuning. The batch modules use temporary local files and subprocesses, and may miss packets at boundaries. Leave the panel open to view results. One tuner cannot monitor unrelated bands at once. Do not use experimental decodes for aviation, navigation or emergency decisions.

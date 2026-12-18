@@ -70,6 +70,13 @@ struct Receiver : ModuleManager::Instance {
       offset = o;
     }
 #endif
+#ifdef HD_PANEL
+    if (hz != 0 && abs(hz-f)>1000) {
+      lock_guard<mutex> guard(lock);
+      decoder->retune();
+    }
+    decoder->route();
+#endif
     hz = f;
   }
   void start() {
@@ -104,6 +111,7 @@ struct Receiver : ModuleManager::Instance {
       error = "Could not open receiver stream.";
       return;
     }
+    hz = 0;
     decoder = make_unique<Decoder>();
     sink = make_unique<dsp::sink::Handler<Sample>>(stream, receive, this);
     sink->start();
@@ -116,6 +124,9 @@ struct Receiver : ModuleManager::Instance {
     running = false;
     sink->stop();
     sink.reset();
+#ifdef HD_PANEL
+    decoder->silence();
+#endif
 #ifdef AUDIO
     sigpath::sinkManager.unbindStream("Radio", stream);
 #else
@@ -147,6 +158,9 @@ struct Receiver : ModuleManager::Instance {
       ImGui::TextWrapped("%s", error.c_str());
     if (running)
       ImGui::TextColored({.3f, .9f, .8f, 1}, "Radio  %.5f MHz", hz / 1e6);
+#ifdef HD_PANEL
+    decoder->panel(running);
+#else
     unique_lock<mutex> guard(lock, try_to_lock);
     if (guard.owns_lock()) {
       ImGui::TextWrapped("%s", decoder->status.c_str());
@@ -158,6 +172,7 @@ struct Receiver : ModuleManager::Instance {
         ImGui::EndChild();
       }
     }
+#endif
     ImGui::PopID();
   }
   Receiver(string n) : name(n) {

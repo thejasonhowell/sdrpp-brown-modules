@@ -24,5 +24,10 @@ struct HDPlayer {
         if(AudioQueueEnqueueBuffer(q,b,0,nullptr)){--queued;AudioQueueFreeBuffer(q,b);}
         else AudioQueueStart(q,nullptr);
     }
-    ~HDPlayer(){if(q)AudioQueueDispose(q,true);}
+    void stop(){
+        if(q)AudioQueueDispose(q,true);
+        q=nullptr;
+        queued=0;
+    }
+    ~HDPlayer(){stop();}
 };

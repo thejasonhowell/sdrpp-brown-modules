@@ -5,7 +5,7 @@ root=Path(__file__).resolve().parent.parent
 spec=importlib.util.spec_from_file_location("base",root/'release/install.py')
 base=importlib.util.module_from_spec(spec)
 spec.loader.exec_module(base)
-def apply(profile,dry=False,version="1.6.5"):
+def apply(profile,dry=False,version="1.6.6"):
     base.check_host()
     base.VERSION='Brown-Advanced-v'+version
     base.MODULES={'dsd_legacy':'VHF Digital Modes','voice_monitor':'Voice Monitor',
@@ -39,7 +39,7 @@ def apply(profile,dry=False,version="1.6.5"):
 if __name__=='__main__':
     import sys
     if '--restore' in sys.argv:
-        base.VERSION='Brown-Advanced-v1.6.5'
+        base.VERSION='Brown-Advanced-v1.6.6'
         base.main()
     else:
         apply(base.ROOT,'--dry-run' in sys.argv)
